@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LASER &amp; MANTA · 镭塔</title>
+<style>
+  :root {
+    --laser: #8B61A0;
+    --laser-light: #B794C4;
+    --laser-dark: #6B4780;
+    --manta: #0050B5;
+    --manta-light: #3378D0;
+    --manta-dark: #003A88;
+    --bg-dark: #0A0A1A;
+    --bg-card: rgba(255,255,255,0.06);
+    --text: #EAEAEA;
+    --text-dim: #999;
+    --radius: 16px;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *, *::before, *::after { max-width: 100vw; }
+
+  body {
+    font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;
+    background: var(--bg-dark);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+  html { overflow-x: hidden; scroll-behavior: smooth; }
+
+  /* === Stars Canvas === */
+  #stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* === Nav === */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 16px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,10,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  nav .logo {
+    font-size: 1.4em; font-weight: 800; letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--laser), var(--manta));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  nav .nav-links { display: flex; gap: 28px; list-style: none; }
+  nav .nav-links a {
+    color: var(--text-dim); text-decoration: none; font-size: 0.95em;
+    transition: color 0.3s;
+  }
+  nav .nav-links a:hover { color: #fff; }
+  .nav-switch {
+    display: flex; gap: 8px;
+  }
+  .nav-switch button {
+    padding: 6px 20px; border-radius: 20px; border: 1px solid var(--glass-border);
+    background: transparent; color: var(--text-dim); cursor: pointer;
+    font-size: 0.85em; transition: all 0.3s;
+  }
+  .nav-switch button.laser-btn:hover, .nav-switch button.laser-btn.active {
+    background: rgba(139,97,160,0.3); border-color: var(--laser); color: #fff;
+  }
+  .nav-switch button.manta-btn:hover, .nav-switch button.manta-btn.active {
+    background: rgba(0,80,181,0.3); border-color: var(--manta); color: #fff;
+  }
+
+  /* === Hero === */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 120px 20px 80px;
+  }
+  .hero-glow {
+    position: absolute; width: 600px; height: 600px; border-radius: 50%;
+    filter: blur(120px); opacity: 0.25; pointer-events: none;
+  }
+  .hero-glow.laser-glow {
+    background: var(--laser); left: -200px; top: 10%;
+  }
+  .hero-glow.manta-glow {
+    background: var(--manta); right: -200px; bottom: 10%;
+  }
+  .hero h1 {
+    font-size: clamp(2.5em, 7vw, 5em); font-weight: 900; letter-spacing: 6px;
+    background: linear-gradient(135deg, var(--laser-light), #fff 40%, var(--manta-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .hero .subtitle {
+    font-size: 1.3em; color: var(--text-dim); letter-spacing: 4px; margin-bottom: 40px;
+  }
+  .hero .dual-tag {
+    display: flex; gap: 20px;
+  }
+  .hero .dual-tag span {
+    padding: 10px 32px; border-radius: 30px; font-size: 0.95em; font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .hero .dual-tag .tag-laser {
+    background: rgba(139,97,160,0.25); border: 1px solid var(--laser); color: var(--laser-light);
+  }
+  .hero .dual-tag .tag-manta {
+    background: rgba(0,80,181,0.25); border: 1px solid var(--manta); color: var(--manta-light);
+  }
+
+  /* === Sound Wave === */
+  .wave-divider {
+    position: relative; z-index: 1; width: 100%; height: 60px; overflow: hidden;
+  }
+  .wave-divider svg { width: 100%; height: 100%; }
+
+  /* === Section === */
+  section {
+    position: relative; z-index: 1; padding: 80px 40px; max-width: 1300px; margin: 0 auto;
+  }
+  .section-header {
+    text-align: center; margin-bottom: 60px;
+  }
+  .section-header .group-name {
+    font-size: 2.8em; font-weight: 900; letter-spacing: 8px; margin-bottom: 8px;
+  }
+  .section-header .group-info {
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+    color: var(--text-dim); font-size: 0.95em;
+  }
+  .section-header .group-info span { display: flex; align-items: center; gap: 6px; }
+  .color-dot {
+    display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+  }
+  .color-dot.laser-dot { background: var(--laser); }
+  .color-dot.manta-dot { background: var(--manta); }
+  .slogan {
+    font-size: 1.1em; font-style: italic; color: var(--text-dim);
+    margin-top: 8px; letter-spacing: 2px;
+  }
+
+  /* === Member Cards === */
+  .member-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+    padding: 10px 0;
+  }
+  .member-bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 170px;
+    padding: 24px 16px 16px;
+    border-radius: 28px;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1.2);
+    cursor: default;
+    position: relative;
+  }
+  .member-bubble:hover,
+  .member-bubble.touch-expanded {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    transform: scale(1.08);
+    z-index: 10;
+    box-shadow: 0 0 50px var(--bubble-glow), 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .bubble-circle {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 2.5px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.4s;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+  .member-bubble:hover .bubble-circle,
+  .member-bubble.touch-expanded .bubble-circle {
+    border-color: var(--bubble-glow);
+    box-shadow: 0 0 24px var(--bubble-glow), 0 0 48px color-mix(in srgb, var(--bubble-glow) 50%, transparent);
+    transform: scale(1.1);
+  }
+  .bubble-emoji {
+    font-size: 2.5em;
+    line-height: 1;
+    transition: transform 0.3s;
+  }
+  .member-bubble:hover .bubble-emoji,
+  .member-bubble.touch-expanded .bubble-emoji {
+    transform: scale(1.15);
+  }
+  .bubble-name {
+    font-size: 1.15em;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: color 0.3s;
+  }
+  .bubble-name-en {
+    font-size: 0.7em;
+    color: #777;
+    margin-bottom: 2px;
+  }
+  .bubble-info {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.55s ease, opacity 0.35s, margin 0.35s;
+    width: 100%;
+    text-align: left;
+    margin-top: 0;
+  }
+  .member-bubble:hover .bubble-info,
+  .member-bubble.touch-expanded .bubble-info {
+    max-height: 260px;
+    opacity: 1;
+    margin-top: 8px;
+  }
+  .bubble-divider {
+    width: 36px;
+    height: 2px;
+    border-radius: 1px;
+    margin: 0 auto 10px;
+    background: var(--bubble-glow);
+    opacity: 0.6;
+  }
+  .bubble-info .info-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.8em;
+    margin-bottom: 5px;
+    line-height: 1.4;
+  }
+  .bubble-info .info-label {
+    color: #888;
+    white-space: nowrap;
+    min-width: 30px;
+  }
+  .bubble-info .info-value {
+    color: #ccc;
+  }
+  .bubble-color-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 5px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .bubble-signature {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    font-size: 0.78em;
+    font-style: italic;
+    color: #aaa;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* === Variety Show Tabs === */
+  .variety-section {
+    background: linear-gradient(180deg, rgba(139,97,160,0.04), rgba(0,80,181,0.04));
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 80px 20px !important; max-width: 100% !important;
+  }
+  .variety-inner { max-width: 1100px; margin: 0 auto; }
+  .variety-title {
+    text-align: center; font-size: 2.4em; font-weight: 900; margin-bottom: 10px;
+    background: linear-gradient(135deg, var(--laser-light), var(--manta-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .variety-subtitle { text-align: center; color: var(--text-dim); margin-bottom: 48px; }
+
+  .tabs {
+    display: flex; justify-content: center; gap: 16px; margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 12px 40px; border-radius: 30px; border: 1px solid var(--glass-border);
+    background: var(--glass); color: var(--text-dim); cursor: pointer;
+    font-size: 1em; font-weight: 600; letter-spacing: 2px;
+    transition: all 0.3s; backdrop-filter: blur(10px);
+  }
+  .tab-btn:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(139,97,160,0.4), rgba(0,80,181,0.4));
+    border-color: transparent; color: #fff;
+    box-shadow: 0 4px 20px rgba(139,97,160,0.3);
+  }
+
+  .tab-content { display: none; animation: fadeSlideIn 0.45s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .content-card {
+    background: var(--glass); backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border); border-radius: 12px;
+    padding: 20px 24px; transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .content-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+  }
+  .content-card .content-title {
+    font-size: 1.05em; font-weight: 700; margin-bottom: 6px;
+  }
+  .content-card .content-tags {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .content-card .badge {
+    padding: 3px 12px; border-radius: 12px; font-size: 0.72em;
+    font-weight: 600; letter-spacing: 1px;
+  }
+  .badge-laser { background: rgba(139,97,160,0.35); color: var(--laser-light); }
+  .badge-manta { background: rgba(0,80,181,0.35); color: var(--manta-light); }
+  .badge-joint { background: rgba(139,97,160,0.25); color: #C9A0DC; }
+  .content-card .content-desc {
+    font-size: 0.83em; color: var(--text-dim); line-height: 1.5;
+  }
+
+  /* === Series Accordion === */
+  .series-list { display: flex; flex-direction: column; gap: 14px; }
+  .series-item {
+    background: var(--glass); backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border); border-radius: 14px;
+    overflow: hidden; transition: all 0.3s;
+  }
+  .series-item:hover { border-color: rgba(255,255,255,0.2); }
+  .series-item[open] { border-color: rgba(139,97,160,0.3); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+  .series-item summary {
+    padding: 18px 24px; cursor: pointer; list-style: none;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 1.1em; font-weight: 700; user-select: none;
+  }
+  .series-item summary::-webkit-details-marker { display: none; }
+  .series-item summary::after {
+    content: '▸'; font-size: 0.8em; transition: transform 0.3s;
+    color: var(--text-dim); margin-left: 12px;
+  }
+  .series-item[open] summary::after { transform: rotate(90deg); }
+  .series-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .series-desc {
+    padding: 0 24px 8px; font-size: 0.85em; color: var(--text-dim); line-height: 1.5;
+  }
+  .episode-list {
+    padding: 0 24px 18px; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 6px 16px;
+  }
+  .episode-list li {
+    font-size: 0.82em; color: #bbb; padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04); list-style: none;
+  }
+  .episode-list li::before { content: '▹ '; color: var(--text-dim); }
+  .sub-section { margin: 12px 24px 8px; }
+  .sub-section-title {
+    font-size: 0.9em; font-weight: 700; color: #ccc;
+    padding: 6px 0; margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sub-episodes {
+    padding: 0 0 12px 16px; font-size: 0.82em; color: #aaa;
+    columns: 2; column-gap: 24px;
+  }
+  .sub-episodes li { padding: 3px 0; list-style: none; break-inside: avoid; }
+  .sub-episodes li::before { content: '· '; color: var(--text-dim); }
+
+  /* === Card Grid Layout for Series === */
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .series-card {
+    background: linear-gradient(135deg, rgba(20,12,30,0.85), rgba(12,20,35,0.85));
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1.2);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; min-height: 150px;
+    position: relative; overflow: hidden;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+  /* Animated Border Glow */
+  .series-card::before {
+    content: '';
+    position: absolute; inset: -2px; border-radius: 22px;
+    background: conic-gradient(from var(--bg-angle, 0deg),
+      transparent 0deg,
+      rgba(139,97,160,0.3) 60deg,
+      transparent 120deg,
+      rgba(0,80,181,0.3) 180deg,
+      transparent 240deg,
+      rgba(139,97,160,0.3) 300deg,
+      transparent 360deg
+    );
+    animation: borderSpin 5s linear infinite;
+    z-index: -1; opacity: 0.5;
+    transition: opacity 0.4s;
+  }
+  .series-card:hover::before { opacity: 1; }
+  /* Shimmer Sweep */
+  .series-card::after {
+    content: '';
+    position: absolute; top: -100%; left: -150%;
+    width: 80%; height: 300%;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgba(255,255,255,0.03) 42%,
+      rgba(255,255,255,0.08) 45%,
+      rgba(255,255,255,0.03) 48%,
+      transparent 55%
+    );
+    transform: skewX(-25deg);
+    animation: shimmer 4s ease-in-out infinite;
+    animation-delay: var(--shimmer-delay, 0s);
+    pointer-events: none;
+  }
+  @keyframes borderSpin {
+    to { --bg-angle: 360deg; }
+  }
+  @keyframes shimmer {
+    0% { left: -150%; }
+    100% { left: 150%; }
+  }
+  @property --bg-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+  .series-card .card-num {
+    position: absolute; top: 10px; left: 16px;
+    font-size: 0.78em; color: rgba(255,255,255,0.2);
+    font-weight: 900; letter-spacing: 2px;
+    transition: all 0.4s; z-index: 2;
+  }
+  .series-card:hover .card-num {
+    color: rgba(255,255,255,0.6);
+    text-shadow: 0 0 12px rgba(139,97,160,0.6);
+  }
+  .series-card .card-glow {
+    position: absolute; bottom: 20px; right: 20px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: all 0.5s; z-index: 2;
+  }
+  .series-card:hover .card-glow {
+    background: #fff;
+    box-shadow:
+      0 0 8px rgba(255,255,255,0.8),
+      0 0 20px rgba(139,97,160,0.6),
+      0 0 40px rgba(139,97,160,0.3);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.6); }
+  }
+  .series-card .card-title {
+    font-size: 1.3em; font-weight: 800;
+    background: linear-gradient(135deg, #ccc, #fff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    position: relative; z-index: 1; letter-spacing: 1px;
+    transition: all 0.4s;
+  }
+  .series-card:hover .card-title {
+    background: linear-gradient(135deg, #fff, var(--laser-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 8px rgba(139,97,160,0.4));
+  }
+  .series-card:hover {
+    border-color: rgba(255,255,255,0.25);
+    transform: translateY(-6px) scale(1.03);
+    box-shadow:
+      0 16px 40px rgba(0,0,0,0.4),
+      0 0 0 1px rgba(139,97,160,0.2) inset,
+      0 0 80px rgba(139,97,160,0.12);
+    background: linear-gradient(135deg, rgba(25,12,40,0.9), rgba(12,25,40,0.9));
+  }
+  .series-card .card-hint {
+    font-size: 0.72em; color: var(--text-dim); margin-top: 12px;
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.4s; position: relative; z-index: 1;
+  }
+  .series-card:hover .card-hint { opacity: 1; transform: translateY(0); }
+
+  /* === Expanded Detail Panel === */
+  .detail-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0); z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    transition: background 0.4s;
+  }
+  .detail-overlay.show {
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+  }
+  .detail-panel {
+    background: linear-gradient(160deg, #0f0f28 0%, #111130 40%, #0d1128 100%);
+    border-radius: 24px;
+    width: 100%; max-width: 740px; max-height: 82vh;
+    overflow-y: auto; padding: 36px 32px;
+    position: relative;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+    transform: scale(0.85) translateY(30px);
+    opacity: 0;
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .detail-overlay.show .detail-panel {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  /* Panel border glow */
+  .detail-panel::before {
+    content: ''; position: absolute; inset: -1px; border-radius: 25px;
+    background: conic-gradient(from 0deg, transparent, rgba(139,97,160,0.2), transparent, rgba(0,80,181,0.2), transparent);
+    animation: borderSpin 4s linear infinite;
+    z-index: -1; opacity: 0; transition: opacity 0.6s;
+  }
+  .detail-overlay.show .detail-panel::before { opacity: 1; }
+  .detail-panel .close-btn {
+    position: absolute; top: 16px; right: 20px;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05); color: var(--text-dim);
+    font-size: 1.2em; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    transition: all 0.2s; z-index: 3;
+  }
+  .detail-panel .close-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  /* Burst Particles */
+  .burst {
+    position: fixed; pointer-events: none; z-index: 300;
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .burst.spark {
+    animation: sparkFly var(--dur,1.2s) ease-out forwards;
+  }
+  .burst.trail {
+    animation: trailFly var(--dur,1.5s) cubic-bezier(0.25,0.8,0.25,1) forwards;
+  }
+  @keyframes sparkFly {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--bx),var(--by)) scale(0); }
+  }
+  @keyframes trailFly {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    40% { opacity: 0.8; }
+    100% { opacity: 0; transform: translate(var(--bx),var(--by)) scale(0.2); }
+  }
+  /* Flash */
+  .burst-flash {
+    position: fixed; pointer-events: none; z-index: 299;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    transform: translate(-50%,-50%);
+    animation: flashPop 0.6s ease-out forwards;
+  }
+  @keyframes flashPop {
+    0% { transform: translate(-50%,-50%) scale(0.2); opacity: 1; }
+    60% { transform: translate(-50%,-50%) scale(2.5); opacity: 0.3; }
+    100% { transform: translate(-50%,-50%) scale(4); opacity: 0; }
+  }
+  /* Energy Rings */
+  .burst-ring {
+    position: fixed; pointer-events: none; z-index: 298;
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.6);
+    transform: translate(-50%,-50%);
+    animation: ringExpand 1.2s ease-out forwards;
+  }
+  .burst-ring:nth-child(2) { border-color: rgba(139,97,160,0.6); animation-delay: 0.1s; }
+  .burst-ring:nth-child(3) { border-color: rgba(0,80,181,0.5); animation-delay: 0.2s; }
+  @keyframes ringExpand {
+    0% { width: 10px; height: 10px; opacity: 0.8; border-width: 2px; }
+    100% { width: 300px; height: 300px; opacity: 0; border-width: 0.5px; }
+  }
+  .detail-panel .detail-title {
+    font-size: 1.5em; font-weight: 800; margin-bottom: 6px;
+  }
+  .detail-panel .detail-desc {
+    color: var(--text-dim); font-size: 0.9em; margin-bottom: 20px; line-height: 1.6;
+  }
+  .detail-panel .detail-list {
+    columns: 2; column-gap: 24px;
+  }
+  .detail-panel .detail-list li {
+    padding: 5px 0; font-size: 0.85em; color: #ccc; list-style: none;
+    break-inside: avoid; border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .detail-panel .detail-list li::before { content: '▹ '; color: var(--text-dim); }
+
+  /* === Table for 特集/周年来电 === */
+  .info-table {
+    width: 100%; border-collapse: collapse; margin-bottom: 28px;
+    font-size: 0.88em;
+  }
+  .info-table th {
+    text-align: left; padding: 10px 16px; color: var(--text-dim);
+    font-weight: 600; font-size: 0.85em;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .info-table td {
+    padding: 8px 16px; border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #ccc; vertical-align: top; line-height: 1.5;
+  }
+  .info-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .sub-tabs {
+    display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .sub-tab {
+    padding: 8px 24px; border-radius: 20px; border: 1px solid var(--glass-border);
+    background: transparent; color: var(--text-dim); cursor: pointer;
+    font-size: 0.85em; transition: all 0.3s;
+  }
+  .sub-tab:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+  .sub-tab.active { background: var(--glass); color: #fff; border-color: rgba(255,255,255,0.3); }
+
+  .table-group { display: none; }
+  .table-group.active { display: block; }
+  .table-group-label {
+    font-size: 1em; font-weight: 700; margin-bottom: 14px; padding-left: 4px;
+  }
+  .table-group-label.laser-label { color: var(--laser-light); }
+  .table-group-label.manta-label { color: var(--manta-light); }
+  .table-group-label.joint-label { color: #C9A0DC; }
+
+  /* === Scroll fade === */
+  .fade-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* === Footer === */
+  footer {
+    position: relative; z-index: 1; text-align: center;
+    padding: 40px 20px; color: var(--text-dim); font-size: 0.8em;
+    border-top: 1px solid var(--glass-border);
+  }
+  footer a { color: var(--manta-light); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* === Smooth Scroll === */
+  html { scroll-behavior: smooth; }
+
+  /* === Responsive === */
+  @media (max-width: 1023px) {
+    .member-bubble { width: 150px; }
+    .content-grid { grid-template-columns: 1fr; }
+    .series-grid { grid-template-columns: repeat(2, 1fr); }
+    section { padding: 60px 20px; }
+    nav { padding: 12px 20px; }
+    .nav-switch { display: none; }
+  }
+  @media (max-width: 767px) {
+    .member-bubble { width: 140px; }
+    .bubble-circle { width: 80px; height: 80px; }
+    .bubble-emoji { font-size: 2em; }
+    .hero h1 { font-size: 2em; }
+    .content-grid { grid-template-columns: 1fr; }
+    .series-grid { grid-template-columns: 1fr; }
+    .tabs { gap: 8px; }
+    .tab-btn { padding: 10px 24px; font-size: 0.9em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars Background -->
+<canvas id="stars"></canvas>
+
+<!-- Nav -->
+<nav>
+  <div class="logo">LASER × MANTA</div>
+  <ul class="nav-links">
+    <li><a href="#members">人物</a></li>
+    <li><a href="#variety">综艺</a></li>
+  </ul>
+  <div class="nav-switch">
+    <button class="laser-btn active" onclick="scrollToGroup('laser-group')">LASER</button>
+    <button class="manta-btn" onclick="scrollToGroup('manta-group')">MANTA</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-glow laser-glow"></div>
+  <div class="hero-glow manta-glow"></div>
+  <h1>LASER &amp; MANTA</h1>
+  <p class="subtitle">声控向虚拟偶像男团 · 镭塔</p>
+  <div class="dual-tag">
+    <span class="tag-laser">⚡ 无限可能</span>
+    <span class="tag-manta">🌊 打破规则</span>
+  </div>
+</div>
+
+<!-- Sound Wave Divider -->
+<div class="wave-divider">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#8B61A0"/>
+        <stop offset="100%" stop-color="#0050B5"/>
+      </linearGradient>
+    </defs>
+    <path d="M0,30 C120,10 240,50 360,30 C480,10 600,50 720,30 C840,10 960,50 1080,30 C1200,10 1320,50 1440,30" fill="none" stroke="url(#waveGrad)" stroke-width="2" opacity="0.6"/>
+    <path d="M0,38 C120,22 240,54 360,38 C480,22 600,54 720,38 C840,22 960,54 1080,38 C1200,22 1320,54 1440,38" fill="none" stroke="url(#waveGrad)" stroke-width="1" opacity="0.3"/>
+  </svg>
+</div>
+
+<!-- ========== LASER ========== -->
+<section id="laser-group">
+  <div class="section-header">
+    <div class="group-name" style="color:var(--laser-light)">LASER</div>
+    <div class="group-info">
+      <span><span class="color-dot laser-dot"></span> 极光紫 #8B61A0</span>
+      <span>👥 粉丝：追光者</span>
+    </div>
+    <div class="slogan">✦ 无限可能！ ✦</div>
+  </div>
+  <div class="member-grid">
+
+    <!-- 顾子尧 -->
+    <div class="member-bubble" style="--bubble-glow: rgba(255,255,255,0.5)">
+      <div class="bubble-circle"><span class="bubble-emoji">🐺</span></div>
+      <div class="bubble-name">顾子尧</div>
+      <div class="bubble-name-en">Gu Ziyao</div>
+      <div class="bubble-info">
+        <div class="bubble-divider"></div>
+        <div class="info-row"><span class="info-label">🎯</span><span class="info-value">队长 / ACE</span></div>
+        <div class="info-row"><span class="info-label">📏</span><span class="info-value">185cm</span></div>
+        <div class="info-row"><span class="info-label">❤️</span><span class="info-value">摄影、极限运动</span></div>
+        <div class="info-row"><span class="info-label">🎨</span><span class="info-value"><span class="bubble-color-dot" style="background:#fff"></span>白色</span></div>
+        <div class="info-row"><span class="info-label">✨</span><span class="info-value">黑发，冷峻沉稳</span></div>
+        <div class="bubble-signature">「沉默的努力总会发出声响」</div>
+      </div>
+    </div>
+
+    <!-- 林致 -->
+    <div class="member-bubble" style="--bubble-glow: rgba(139,165,181,0.5)">
+      <div class="bubble-circle"><span class="bubble-emoji">🪴</span></div>
+      <div class="bubble-name">林致</div>
+      <div class="bubble-name-en">Lin Zhi</div>
+      <div class="bubble-info">
+        <div class="bubble-divider"></div>
+        <div class="info-row"><span class="info-label">🎯</span><span class="info-value">主唱 / 发言人担当</span></div>
+        <div class="info-row"><span class="info-label">📏</span><span class="info-value">183cm</span></div>
+        <div class="info-row"><span class="info-label">❤️</span><span class="info-value">养多肉</span></div>
+        <div class="info-row"><span class="info-label">🎨</span><span class="info-value"><span class="bubble-color-dot" style="background:#8BA5B5"></span>灰蓝</span></div>
+        <div class="info-row"><span class="info-label">✨</span><span class="info-value">温柔气质，治愈系</span></div>
+        <div class="bubble-signature">「认真聆听每个人」<br>「愿我们都能被这片星光所朗照」</div>
+      </div>
+    </div>
+
+    <!-- 乔殊 -->
+    <div class="member-bubble" style="--bubble-glow: rgba(240,160,176,0.55)">
+      <div class="bubble-circle"><span class="bubble-emoji">⭐</span></div>
+      <div class="bubble-name">乔殊</div>
+      <div class="bubble-name-en">Qiao Shu</div>
+      <div class="bubble-info">
+        <div class="bubble-divider"></div>
+        <div class="info-row"><span class="info-label">🎯</span><span class="info-value">门面 / Vocal / 词作</span></div>
+        <div class="info-row"><span class="info-label">📏</span><span class="info-value">181cm</span></div>
+        <div class="info-row"><span class="info-label">❤️</span><span class="info-value">音乐、宅、打游戏</span></div>
+        <div class="info-row"><span class="info-label">🎨</span><span class="info-value"><span class="bubble-color-dot" style="background:#F0A0B0"></span>粉红</span></div>
+        <div class="info-row"><span class="info-label">✨</span><span class="info-value">门面担当</span></div>
+        <div class="bubble-signature">「经常抬头数星星，就不会低头数糖果」</div>
+      </div>
+    </div>
+
+    <!-- 夏予扬 -->
+    <div class="member-bubble" style="--bubble-glow: rgba(152,216,160,0.55)">
+      <div class="bubble-circle"><span class="bubble-emoji">🦁</span></div>
+      <div class="bubble-name">夏予扬</div>
+      <div class="bubble-name-en">Xia Yuyang</div>
+      <div class="bubble-info">
+        <div class="bubble-divider"></div>
+        <div class="info-row"><span class="info-label">🎯</span><span class="info-value">忙内（老幺）</span></div>
+        <div class="info-row"><span class="info-label">📏</span><span class="info-value">180cm</span></div>
+        <div class="info-row"><span class="info-label">❤️</span><span class="info-value">待补充</span></div>
+        <div class="info-row"><span class="info-label">🎨</span><span class="info-value"><span class="bubble-color-dot" style="background:#98D8A0"></span>薄荷绿</span></div>
+        <div class="info-row"><span class="info-label">✨</span><span class="info-value">阳光开朗，唱跳全能</span></div>
+        <div class="bubble-signature">「世界是个大型游乐场，每天都要活得尽情尽兴」</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== MANTA ========== -->
+<section id="manta-group">
+  <div class="section-header">
+    <div class="group-name" style="color:var(--manta-light)">MANTA</div>
+    <div class="group-info">
+      <span><span class="color-dot manta-dot"></span> 深海蓝 #0050B5</span>
+      <span>👥 粉丝：SEA</span>
+    </div>
+    <div class="slogan">✦ 打破规则！ ✦</div>
+  </div>
+  <div class="member-grid">
+
+    <!-- 柏闻 -->
+    <div class="member-bubble" style="--bubble-glow: rgba(192,200,208,0.55)">
+      <div class="bubble-circle"><span class="bubble-emoji">🎹</span></div>
+      <div class="bubble-name">柏闻</div>
+      <div class="bubble-name-en">Bai Wen</div>
+      <div class="bubble-info">
+        <div class="bubble-divider"></div>
+        <div class="info-row"><span class="info-label">🎯</span><span class="info-value">队长 / 键盘手</span></div>
+        <div class="info-row"><span class="info-label">📏</span><span class="info-value">183cm</span></div>
+        <div class="info-row"><span class="info-label">❤️</span><span class="info-value">马术、炒股、钢琴</span></div>
+        <div class="info-row"><span class="info-label">🎨</span><span class="info-value"><span class="bubble-color-dot" style="background:#C0C8D0"></span>穹银</span></div>
+        <div class="info-row"><span class="info-label">✨</span><span class="info-value">金发金眼，金丝边眼镜</span></div>
+        <div class="bubble-signature">「运气也会成为实力的一部分」</div>
+      </div>
+    </div>
+
+    <!-- 江恪 -->
+    <div class="member-bubble" style="--bubble-glow: rgba(192,64,64,0.55)">
+      <div class="bubble-circle"><span class="bubble-emoji">🎸</span></div>
+      <div class="bubble-name">江恪</div>
+      <div class="bubble-name-en">Jiang Ke</div>
+      <div class="bubble-info">
+        <div class="bubble-divider"></div>
+        <div class="info-row"><span class="info-label">🎯</span><span class="info-value">贝斯手 / 门面</span></div>
+        <div class="info-row"><span class="info-label">📏</span><span class="info-value">186cm</span></div>
+        <div class="info-row"><span class="info-label">❤️</span><span class="info-value">乱拉二胡、跳女团舞</span></div>
+        <div class="info-row"><span class="info-label">🎨</span><span class="info-value"><span class="bubble-color-dot" style="background:#C04040"></span>岩红</span></div>
+        <div class="info-row"><span class="info-label">✨</span><span class="info-value">门面担当</span></div>
+        <div class="bubble-signature">「爱恨坦荡，就能无坚不摧」</div>
+      </div>
+    </div>
+
+    <!-- 季少一 -->
+    <div class="member-bubble" style="--bubble-glow: rgba(232,114,74,0.55)">
+      <div class="bubble-circle"><span class="bubble-emoji">🦊</span></div>
+      <div class="bubble-name">季少一</div>
+      <div class="bubble-name-en">Ji Shaoyi</div>
+      <div class="bubble-info">
+        <div class="bubble-divider"></div>
+        <div class="info-row"><span class="info-label">🎯</span><span class="info-value">吉他手</span></div>
+        <div class="info-row"><span class="info-label">📏</span><span class="info-value">182cm</span></div>
+        <div class="info-row"><span class="info-label">❤️</span><span class="info-value">收集杯子、颜控、烧烤</span></div>
+        <div class="info-row"><span class="info-label">🎨</span><span class="info-value"><span class="bubble-color-dot" style="background:#E8724A"></span>赤橙</span></div>
+        <div class="info-row"><span class="info-label">✨</span><span class="info-value">粉棕玫瑰金发色</span></div>
+        <div class="bubble-signature">「玩游戏嘛，当然是胜利者制定规则了」</div>
+      </div>
+    </div>
+
+    <!-- 许向安 -->
+    <div class="member-bubble" style="--bubble-glow: rgba(240,192,96,0.55)">
+      <div class="bubble-circle"><span class="bubble-emoji">🐶</span></div>
+      <div class="bubble-name">许向安</div>
+      <div class="bubble-name-en">Xu Xiangan</div>
+      <div class="bubble-info">
+        <div class="bubble-divider"></div>
+        <div class="info-row"><span class="info-label">🎯</span><span class="info-value">主唱</span></div>
+        <div class="info-row"><span class="info-label">📏</span><span class="info-value">180cm</span></div>
+        <div class="info-row"><span class="info-label">❤️</span><span class="info-value">赚钱、狗</span></div>
+        <div class="info-row"><span class="info-label">🎨</span><span class="info-value"><span class="bubble-color-dot" style="background:#F0C060"></span>蜜黄</span></div>
+        <div class="bubble-signature">「好运不会凭空降临，快乐才是人生秘诀」</div>
+      </div>
+    </div>
+
+    <!-- 许向宁 -->
+    <div class="member-bubble" style="--bubble-glow: rgba(232,208,96,0.55)">
+      <div class="bubble-circle"><span class="bubble-emoji">🐰</span></div>
+      <div class="bubble-name">许向宁</div>
+      <div class="bubble-name-en">Xu Xiangning</div>
+      <div class="bubble-info">
+        <div class="bubble-divider"></div>
+        <div class="info-row"><span class="info-label">🎯</span><span class="info-value">鼓手 / 老幺</span></div>
+        <div class="info-row"><span class="info-label">📏</span><span class="info-value">180cm</span></div>
+        <div class="info-row"><span class="info-label">❤️</span><span class="info-value">鸟、晒太阳、种植</span></div>
+        <div class="info-row"><span class="info-label">🎨</span><span class="info-value"><span class="bubble-color-dot" style="background:#E8D060"></span>栀黄</span></div>
+        <div class="bubble-signature">「古怪不代表威胁」</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== Variety Show Section ========== -->
+
+<!-- ========== Variety Show Section ========== -->
+
+<!-- ========== Variety Show Section ========== -->
+
+<!-- ========== Variety Show Section ========== -->
+<section class="variety-section" id="variety">
+  <div class="variety-inner">
+    <div class="variety-title">虚拟偶像综艺</div>
+    <div class="variety-subtitle">声控向虚拟偶像 · 按剧集分类</div>
+
+    <div class="series-grid">
+
+      <div class="series-card" onclick="openDetail(0)" style="--shimmer-delay:0s">
+        <div class="card-num">01</div>
+        <div class="card-glow"></div>
+        <div class="card-title">LASER出道日</div>
+        <div class="card-hint">点击查看剧集</div>
+      </div>
+
+      <div class="series-card" onclick="openDetail(1)" style="--shimmer-delay:0.6s">
+        <div class="card-num">02</div>
+        <div class="card-glow"></div>
+        <div class="card-title">险象环声</div>
+        <div class="card-hint">点击查看剧集</div>
+      </div>
+
+      <div class="series-card" onclick="openDetail(2)" style="--shimmer-delay:1.2s">
+        <div class="card-num">03</div>
+        <div class="card-glow"></div>
+        <div class="card-title">WE FOUR</div>
+        <div class="card-hint">点击查看剧集</div>
+      </div>
+
+      <div class="series-card" onclick="openDetail(3)" style="--shimmer-delay:1.8s">
+        <div class="card-num">04</div>
+        <div class="card-glow"></div>
+        <div class="card-title">FINE DAY</div>
+        <div class="card-hint">点击查看剧集</div>
+      </div>
+
+      <div class="series-card" onclick="openDetail(4)" style="--shimmer-delay:2.4s">
+        <div class="card-num">05</div>
+        <div class="card-glow"></div>
+        <div class="card-title">一起再出发</div>
+        <div class="card-hint">点击查看剧集</div>
+      </div>
+
+      <div class="series-card" onclick="openDetail(5)" style="--shimmer-delay:3.0s">
+        <div class="card-num">06</div>
+        <div class="card-glow"></div>
+        <div class="card-title">VANITY FAIR</div>
+        <div class="card-hint">点击查看剧集</div>
+      </div>
+
+      <div class="series-card" onclick="openDetail(6)" style="--shimmer-delay:3.6s">
+        <div class="card-num">07</div>
+        <div class="card-glow"></div>
+        <div class="card-title">NEW DAYS</div>
+        <div class="card-hint">点击查看剧集</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Detail Overlay -->
+<div class="detail-overlay" id="detailOverlay" style="display:none" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-panel" id="detailPanel"></div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>LASER &amp; MANTA © 猫耳娱乐/光海娱乐 &nbsp;|&nbsp; 仅供粉丝交流展示 &nbsp;|&nbsp; 官方平台：<a href="https://www.missevan.com" target="_blank">猫耳FM</a></p>
+  <p style="margin-top:6px;color:#666">LASER出道日 2020.7.12 &nbsp;·&nbsp; MANTA出道日 2021.7.12 &nbsp;·&nbsp; 镭塔</p>
+</footer>
+
+<script>
+// === Stars Background ===
+(function(){
+  var c = document.getElementById('stars');
+  var ctx = c.getContext('2d');
+  var stars = [];
+  function resize() {
+    c.width = window.innerWidth;
+    c.height = document.documentElement.scrollHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for(var i=0;i<180;i++){
+    stars.push({
+      x:Math.random()*c.width,
+      y:Math.random()*c.height,
+      r:Math.random()*1.8+0.4,
+      twinkle:Math.random()*Math.PI*2,
+      speed:Math.random()*0.008+0.003
+    });
+  }
+
+  function animate(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(var i=0;i<stars.length;i++){
+      var s=stars[i];
+      s.twinkle+=s.speed;
+      var alpha=0.3+Math.sin(s.twinkle)*0.4;
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,'+alpha+')';
+      ctx.fill();
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // Update canvas height on scroll
+  var ticking=false;
+  window.addEventListener('scroll',function(){
+    if(!ticking){ requestAnimationFrame(function(){
+      c.height=document.documentElement.scrollHeight;ticking=false;
+    });ticking=true;}
+  });
+})();
+
+// === Tab Switch ===
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.querySelectorAll('.tab-content').forEach(function(c){c.classList.remove('active');});
+  document.getElementById('tab-'+tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// === Sub-tab Switch ===
+function switchSubTab(parent,group){
+  var prefix='table-'+parent+'-';
+  document.querySelectorAll('#tab-'+parent+' .sub-tab').forEach(function(b){b.classList.remove('active');});
+  document.querySelectorAll('#tab-'+parent+' .table-group').forEach(function(g){g.classList.remove('active');});
+  document.getElementById(prefix+group).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// === Scroll Fade In ===
+(function(){
+  var els=document.querySelectorAll('.fade-up');
+  function check(){
+    els.forEach(function(el){
+      var top=el.getBoundingClientRect().top;
+      var h=window.innerHeight;
+      if(top<h*0.88)el.classList.add('visible');
+    });
+  }
+  window.addEventListener('scroll',check);
+  check();
+})();
+
+// === Scroll to group ===
+function scrollToGroup(id){
+  var el=document.getElementById(id);
+  if(el)el.scrollIntoView({behavior:'smooth'});
+}
+
+// === Series Detail Data ===
+var seriesData=[
+  {
+    title:'《LASER出道日》',
+    desc:'猫耳FM出品，首个声控向虚拟偶像男团LASER的音频团综。共89期。',
+    eps:['声展预告','第一期：新队友','小剧场01：刷牙','第二期：所以谁先喝','小剧场02：TMD','出道曲：《FOCUS ON YOU》','出道曲：舞台采访','第三期：超级富二代','小剧场03：冰山','第四期：可以拍照吗','小剧场04：我能骑你吗','第五期：接机','小剧场05：林致的Vlog','第六期：完美队友','小剧场06：发微信','第七期：我们都陪着你','小剧场07：抢占物资','第八期：团建','小剧场08：乔殊的Vlog','七夕伴你入睡：全员','剧情歌：《愿我们还有勇气》','第九期：音乐特辑《愿我们还有勇气》','纯歌版：《愿我们还有勇气》','小剧场09：三岁小孩','第十期：偶像','小剧场10：粉丝','第十一期：猫耳娱乐','小剧场11：新成员','第十二期：为什么出道','小剧场12：夏予扬的Vlog','单曲：《嫌疑人A的诱惑》','第十三期：音乐特辑《嫌疑人A的诱惑》','小剧场13：谁是真凶','小剧场14：中秋特辑','第十四期：团圆','第十五期：习惯了','小剧场15：林哥我爱你','第十六期：飞行嘉宾','小剧场16：做点什么','第十七期：无限可能，缺一不可','小剧场17：顾子尧的Vlog','直播回放：LOVE·LASER','第十八期：FT mini','小剧场18：回家','金猫奖提名','抒情版：《嫌疑人A的诱惑》','顾子尧生日小剧场／应援视频','单曲：《我即是王》','音乐特辑：《我即是王》','夏予扬生日小剧场／应援视频','叫醒铃声：全员','元旦特辑','单曲：《你好，爱丽丝》','音乐特辑：《你好，爱丽丝》','花絮·菠菜菠菜','乔殊生日小剧场／应援视频','单曲：《式微》','剧情歌：《式微》','音乐特辑：《式微》','除夕特辑：年','拜年：全员','千万福利·读诗：全员','愚人节特辑：虚拟偶像VS虚拟男友','花絮·捅了虚拟男友窝了','劳动节特辑：平凡的一天','儿童节特辑：双马尾挑战','时间旅者：子夜冬／林梢春／枫桥秋／骄阳夏','专业小课堂：航空航天工程／临床医学／音乐表演／电子竞技运动与管理']
+  },
+  {
+    title:'《险象环声》',
+    desc:'猫耳FM、猫耳娱乐出品，LASER和MANTA出演的大型未知神秘综艺。',
+    eps:['声展：柏闻','定档预告','前传','第二期：敲门人','第五期：你进过灯塔吗','第六期：团魂嘛','第十三期：未来世界','第十八期：下次见','元旦特辑：来了，大头喵喵','圣诞特辑：青春别样红','除夕特辑：难忘今宵','中秋特辑：夺宝狼人杀']
+  },
+  {
+    title:'《WE FOUR》',
+    desc:'猫耳FM、猫耳娱乐出品，LASER全新挑战的24小时不间断直播团综。',
+    eps:['端午特辑·醒狮','定档预告','〖回放〗LASER出道两周年"前夜纪"限定直播','LASER二周年曲·《警戒线》','音乐小剧场·匿名信','第一期·喵刊头条','LASER两周年电话语音福利','出道两周年织音发布会纯享版','第二期·奇迹LASER','小剧场02·夜色下的交易','短信提示音：全员+大乔','第三期·互换家庭（上）','第四期·互换家庭（下）','七夕限定·约会吧：全员','第五期·楼草PK赛','小剧场03·偷猫行动','第六期·夏庭之夜','特别单曲·《风景也想见你》','LASER单曲·《第八集定律》','音乐特辑·《第八集定律》','备采花絮大放送','林致生日小剧场·BAD BOY体验计划','3D舞台预告·《嫌疑人A的诱惑》','LASER 4EVER直播回放','顾子尧生日小剧场·速度与友情','书海寻知：全员','出道1000天纪念舞台','出道1000天电话语音','LASER农场']
+  },
+  {
+    title:'《FINE DAY》',
+    desc:'猫耳FM、猫耳娱乐出品，MANTA专属假日团综。',
+    eps:['端午特辑·斗草','〖回放〗MANTA出道一周年纪念直播','MANTA周年曲·《WHY》','音乐小剧场·WHY','MANTA周年电话语音福利','出道周年织音发布会纯享版','江恪生日小剧场·知音','短信提示音：全员+滚爷','七夕限定·约会吧：全员','柏闻生日小剧场·MANTA故事会','定档预告','第一期·hi~叫醒服务','第二期·桑拿房里的国王','小剧场02·我恨这个世界','第三期·驱鬼司五道士','第四期·天与海','小剧场03·一个游戏而已','快问快答','第五期·伴郎必修课','第六期·睡衣派对','MANTA单曲·《思无字》','音乐特辑·《无字书》上集','音乐特辑·《无字书》下集','吐槽晚会：全员','特别单曲·《断臂的维纳斯》','苹果夹夹乐','浪！MANTA演唱会直播回放','虚拟偶像，但开团会']
+  },
+  {
+    title:'《一起再出发》',
+    desc:'猫耳FM、猫耳娱乐出品，虚拟偶像男团全新团综。',
+    sub:[
+      {name:'《NINE LIVES》系列',eps:['第一集：模拟法庭','第二集：独家回忆拍卖会','第三集：今夜无人入睡']},
+      {name:'《MANTA碟中谍》系列',eps:['预告','第一集']},
+      {name:'探案综艺《恶水》',eps:['上集','下集','小剧场·幕后访谈']},
+      {name:'LASER《蝴蝶效应》系列',eps:['预告','第一集','第二集','小剧场01','第三集','第四集','小剧场02']},
+      {name:'节日特辑与福利',eps:['夏予扬生日小剧场·一代名侠司徒扬扬','LASER单曲·《别墅奇喵夜》','音乐小剧场·有猫腻','LASER圣诞特辑·古堡舞会','MANTA圣诞特辑·圣诞惊魂夜','元旦小剧场·鉴定网络热门文学大头喵','乔殊生日小剧场·好运来','LASER除夕特辑·花灯夜游','MANTA除夕特辑·自制春晚','破亿单曲·《声波派对》','爱的告白礼：全员9人','健康提示音：全员9人','音乐小剧场·魔鬼怪盗团','季少一生日小剧场·遗憾也值得','许向安&许向宁生日小剧场·好运古怪降临','LASER端午特辑·古法粽子限时返场','MANTA端午特辑·龙衔浪飞','LASER三周年曲·《爱上你》','音乐小剧场·告白','MANTA二周年曲·《溺火》','音乐特辑·今夜白','社团推荐：全员9人','23年周年庆典直播回放','LASER三周年电话','MANTA二周年电话','江恪生日小剧场·滴！队长卡！','LASER绿色公益特别曲·《最后的森林》','七夕限定：全员9人','MANTA《摇光录》推广曲·《如君愿》','柏闻生日小剧场·闻风而起']}
+    ]
+  },
+  {
+    title:'《VANITY FAIR（名利场）》',
+    desc:'猫耳FM、猫耳娱乐出品，金猫奖组委会冠名播出的大型明星纪实综艺。正剧共21集。',
+    eps:['LASER单曲·《亡命之徒》','音乐特辑·《亡命之徒》','MANTA单曲·《谜宫》','音乐特辑·《Killing Love》','林致生日小剧场·追光者','顾子尧生日小剧场·王牌飞行员','概念预告·无限可能','预告·落日宴我','第一集·金猫奖','第二集·猎人','第三集·顶级掠食者','梦系列小剧场01·庄周','第四集·OUT','梦系列小剧场02·黄粱','第五集·破风手','夏予扬生日小剧场·凡星·微火','LASER圣诞特辑·水晶鞋与四勇者','MANTA圣诞特辑·胡桃夹子和礼物','第六集·翻否','元旦特辑·大头喵职场生存指南','第七集·Action','第八集·红白原声带','乔殊生日小剧场·妙笔生花','第九集·你相信光吗','MANTA日常特辑·野蛮生长','〖投喂语音〗花絮：全员9人','第十集·红签歌王','LASER单曲·生于将熄','音乐特辑·王车易位（上）','音乐特辑·王车易位（下）','LASER除夕特辑·阖家欢','MANTA除夕特辑·庆团圆','第十一集·莫向外求','LASER日常特辑·你还追着光吗','弦单曲·开山','第十二集·抢7','MANTA单曲·当问','音乐特辑·娑婆劫（上）','音乐特辑·娑婆劫（下）','情人节福利：全员9人','第十三集·宿敌','O.N单曲·O.N','第十四集·舆论','第十五集·往事','第十六集·团魂','第十七集·长春见','梦系列小剧场03·魂牵','梦系列小剧场04·浮生','第十八集·入戏','第十九集·饮冰','第二十集·怀火','季少一生日小剧场·木工达人','第二十一集·奖杯','梦系列小剧场05·初醒','梦系列小剧场06·白日']
+  },
+  {
+    title:'《NEW DAYS（一起又出发）》',
+    desc:'光海娱乐出品，猫耳FM独家播出，虚拟偶像男团自制纪实团综。',
+    eps:['LASER&MANTA单曲·《重启》','许向安&许向宁生日小剧场·天使资助人','端午特辑·偷得浮生半日闲','前传·星辰大海','预告·无与伦比的夏天','LASER单曲·《LOUD!》','音乐特辑·《理想国序曲》','MANTA单曲·《疯人院》','音乐特辑·《五号病房》','25年周年直播庆典回放','第一集·扫楼','第二集·金牌经纪人','第三集·我看见你','江恪生日小剧场·三星大厨','第四集·WE ARE THE ONE BUT SOLO','顾子尧时光录像带·小小"翻译官"','MANTA单曲·《潮汐》练习室版','第五集·夜话','柏闻时光录像带·客串','LASER日常vlog·林致篇','江恪时光录像带·琪琪格','破三亿福利语音','第六集·登高','破三亿纪念单曲·《重启》抒情Reprise版','LASER四专《玩家》·《登陆》试听','柏闻生日小剧场·闻香时刻','第七集·琥珀流光','悸动心语：微醺热气·顾子尧／温暖日光·林致／小猫守则·乔殊／蜜桔甜心·夏予扬／流星之愿·柏闻／诱心红莓·江恪／惑人狐尾·季少一','第八集·回刺','MANTA日常vlog·江恪篇','第九集·Do you love 咪？','季少一时光录像带·抽丝换棉','LASER顾子尧单曲·《Do you love 咪》纯享版','第十集·旧时虫鸣旧时衣','乔殊时光录像带·小朋友，大朋友','第十一集·镭塔之书']
+  }
+];
+
+// === Detail Panel ===
+function openDetail(idx){
+  var d=seriesData[idx];
+  var h='<button class="close-btn" onclick="closeDetail()">✕</button>';
+  h+='<div class="detail-title">'+d.title+'</div>';
+  h+='<div class="detail-desc">'+d.desc+'</div>';
+  if(d.sub){
+    for(var i=0;i<d.sub.length;i++){
+      h+='<div class="sub-section"><div class="sub-section-title">'+d.sub[i].name+'</div></div>';
+      h+='<ul class="detail-list">';
+      for(var j=0;j<d.sub[i].eps.length;j++)h+='<li>'+d.sub[i].eps[j]+'</li>';
+      h+='</ul>';
+    }
+  }else{
+    h+='<ul class="detail-list">';
+    for(var i=0;i<d.eps.length;i++)h+='<li>'+d.eps[i]+'</li>';
+    h+='</ul>';
+  }
+  document.getElementById('detailPanel').innerHTML=h;
+  var ov=document.getElementById('detailOverlay');
+  ov.style.display='flex';
+  // Force reflow then add show class for transition
+  ov.offsetHeight;
+  ov.classList.add('show');
+  document.body.style.overflow='hidden';
+  // Particle burst
+  spawnBurst(event);
+}
+function closeDetail(){
+  var ov=document.getElementById('detailOverlay');
+  ov.classList.remove('show');
+  document.body.style.overflow='';
+  setTimeout(function(){ ov.style.display='none'; }, 400);
+}
+
+// === Touch support for member bubbles ===
+(function(){
+  var bubbles=document.querySelectorAll('.member-bubble');
+  bubbles.forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      // Close others
+      bubbles.forEach(function(o){ if(o!==b) o.classList.remove('touch-expanded'); });
+      // Toggle this one
+      b.classList.toggle('touch-expanded');
+    });
+  });
+  // Tap elsewhere to close all
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.member-bubble')){
+      bubbles.forEach(function(b){ b.classList.remove('touch-expanded'); });
+    }
+  });
+})();
+function spawnBurst(e){
+  var x=e.clientX, y=e.clientY;
+  // Flash at center
+  var flash=document.createElement('div');
+  flash.className='burst-flash';
+  flash.style.left=x+'px'; flash.style.top=y+'px';
+  document.body.appendChild(flash);
+  setTimeout(function(){ flash.remove(); }, 700);
+  // 3 energy rings
+  for(var r=0;r<3;r++){
+    var ring=document.createElement('div');
+    ring.className='burst-ring';
+    ring.style.left=x+'px'; ring.style.top=y+'px';
+    document.body.appendChild(ring);
+    setTimeout(function(el){ return function(){ el.remove(); }; }(ring), 1600);
+  }
+  // Spark particles (laser purple + white)
+  var colors=['rgba(139,97,160,0.9)','rgba(200,140,220,0.9)','rgba(255,255,255,0.95)','rgba(180,100,200,0.85)','rgba(100,60,140,0.8)'];
+  for(var i=0;i<30;i++){
+    var p=document.createElement('div');
+    p.className='burst spark';
+    p.style.left=x+'px'; p.style.top=y+'px';
+    var angle=Math.random()*Math.PI*2;
+    var dist=80+Math.random()*160;
+    p.style.setProperty('--bx',Math.cos(angle)*dist+'px');
+    p.style.setProperty('--by',Math.sin(angle)*dist+'px');
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.width=(4+Math.random()*6)+'px';
+    p.style.height=p.style.width;
+    p.style.setProperty('--dur',(0.7+Math.random()*0.8)+'s');
+    p.style.boxShadow='0 0 '+((3+Math.random()*5))+'px '+p.style.background;
+    document.body.appendChild(p);
+    setTimeout(function(el){ return function(){ el.remove(); }; }(p), 1800);
+  }
+  // Trail particles (manta blue)
+  var tcolors=['rgba(0,80,181,0.9)','rgba(80,160,255,0.9)','rgba(40,120,220,0.85)','rgba(0,60,150,0.8)'];
+  for(var i=0;i<20;i++){
+    var t=document.createElement('div');
+    t.className='burst trail';
+    t.style.left=x+'px'; t.style.top=y+'px';
+    var angle=Math.random()*Math.PI*2;
+    var dist=60+Math.random()*100;
+    t.style.setProperty('--bx',Math.cos(angle)*dist+'px');
+    t.style.setProperty('--by',Math.sin(angle)*dist+'px');
+    t.style.background=tcolors[Math.floor(Math.random()*tcolors.length)];
+    t.style.width=(6+Math.random()*8)+'px';
+    t.style.height=t.style.width;
+    t.style.setProperty('--dur',(1+Math.random()*0.7)+'s');
+    t.style.boxShadow='0 0 '+(4+Math.random()*8)+'px '+t.style.background;
+    document.body.appendChild(t);
+    setTimeout(function(el){ return function(){ el.remove(); }; }(t), 2000);
+  }
+}
+</script>
+
+</body>
+</html>
